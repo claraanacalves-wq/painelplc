@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do PLC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal admin panel for two founders, clear and dense
+   IDEA the club's own ledger and agenda, in its red, pink and cream
+   PICTURE the next events' sales meters and this week's tasks, live
+   COLOUR cream ground, brand red #D40000 leads, pink #FCC2D0 supports, brown ink
+   TYPE DM Serif Display for titles and big figures + Poppins
+   LAYOUT red sidebar + content on laptop; top scrolling tabs on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1ea,#1a1213);--panel:light-dark(#ffffff,#251a1b);--ink:light-dark(#2e1b14,#f6ece6);--mute:light-dark(#7a6358,#bda79e);--line:light-dark(#eadfd6,#3a2a2b);--red:#d40000;--pink:light-dark(#fcc2d0,#5a2733);--pinkink:light-dark(#9c0f2f,#ffc4d2);--ok:light-dark(#1f7a4d,#6fd49c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0}
+h2{font-size:24px;line-height:1.1;margin:0 0 12px}
+a{color:var(--pinkink)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+nav{background:var(--red);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+nav .brand{font-family:"DM Serif Display",serif;font-size:22px;line-height:1.1;padding:0 10px 18px}
+nav .brand small{display:block;font-family:Poppins,sans-serif;font-size:12px;opacity:.8;margin-top:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a.on{background:#fff;color:var(--red)}
+nav .foot{margin-top:auto;font-size:12px;opacity:.85;padding:0 10px}
+main{padding:28px max(3vw,16px) 60px;max-width:1240px;width:100%}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--mute)}
+.note{background:var(--pink);color:var(--pinkink);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;color:var(--mute);font-size:13px}
+.kpi .big{font-size:clamp(26px,3vw,34px);line-height:1.1;white-space:nowrap}
+.kpi em{font-style:normal;font-size:13px;color:var(--mute)}
+.neg{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2 small{font-family:Poppins,sans-serif;font-size:13px;color:var(--mute);margin-left:6px}
+.ev{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev b{display:block;font-weight:600}
+.ev .d{color:var(--mute);font-size:13px}
+.meter{height:14px;background:var(--pink);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);border-radius:8px}
+.ev .n{font-size:13px;color:var(--mute);margin-top:4px}
+.ev .r{text-align:right;white-space:nowrap;font-weight:600}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.task .who{font-size:12px;color:var(--mute)}
+.late{color:var(--red);font-weight:600}
+.goal{margin:10px 0}
+.goal .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.pipe{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--pink);color:var(--pinkink);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,.btn{font:600 14px Poppins,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.mini{min-height:36px;padding:6px 10px;font-size:13px;background:transparent;color:var(--mute);border:1px solid var(--line)}
+button.mini.del{color:var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pinkink);outline-offset:2px}
+select.f,input.f{font:16px Poppins,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.act{white-space:nowrap;text-align:right}
+tr.done td{opacity:.5;text-decoration:line-through}
+.empty{color:var(--mute);padding:14px 0}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--line);white-space:nowrap}
+.tag.Vendendo,.tag.Fechada,.tag.Entrada,.tag.Quitada{background:light-dark(#d9f2e4,#1d3a2b);color:var(--ok)}
+.tag.Saída,.tag.Em-aberto{background:light-dark(#ffe0e0,#4a1c1c);color:var(--red)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px}
+.links a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.links a b{display:block}.links a span{font-size:13px;color:var(--mute)}
+.rules li{margin:6px 0}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(30,10,10,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.view{display:none}.view.on{display:block}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;position:sticky;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;z-index:5}nav .brand,nav .foot{display:none}nav a{flex:none;padding:8px 12px}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){main{padding-top:18px}.ev{grid-template-columns:minmax(0,1fr) auto}.ev .m{grid-column:1/-1;order:3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td.act{justify-content:flex-end}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .6s ease}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="nav">
+  <div class="brand">Pequena Londres Club<small>Painel interno</small></div>
+  <a href="#painel" data-v="painel">Visão geral</a>
+  <a href="#eventos" data-v="eventos">Eventos</a>
+  <a href="#financeiro" data-v="financeiro">Financeiro</a>
+  <a href="#tarefas" data-v="tarefas">Tarefas</a>
+  <a href="#parcerias" data-v="parcerias">Parcerias</a>
+  <a href="#metas" data-v="metas">Metas</a>
+  <a href="#documentos" data-v="documentos">Documentos</a>
+  <a href="#diretrizes" data-v="diretrizes">Diretrizes</a>
+  <div class="foot">Ana Clara e Mayara · dados ao vivo para as duas</div>
+</nav>
+<main>
+  <div id="msg"></div>
+
+  <section class="view" id="v-painel">
+    <div class="head"><div><h1>Visão geral</h1><p id="today"></p></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Próximos eventos <small>vagas vendidas</small></h2><div id="evlist"></div></div>
+      <div class="card"><h2>Esta semana <small>tarefas abertas</small></h2><div id="week"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Metas do trimestre</h2><div id="goalmini"></div></div>
+      <div class="card"><h2>Parcerias</h2><div class="pipe" id="pipe"></div><p class="d" style="color:var(--mute);font-size:13px;margin:12px 0 0">Funil por etapa, da prospecção ao fechamento.</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-eventos">
+    <div class="head"><div><h1>Eventos</h1><p>Um evento por mês, com vendas abertas 3 a 4 semanas antes.</p></div><button data-add="events">Novo evento</button></div>
+    <div class="card"><div class="scroll" id="t-events"></div></div>
+    <div class="card"><h2>Ciclo de cada evento</h2><ol class="rules"><li>Tema e para quem</li><li>Experiência do dia: aula, comida, fotos, polaroid</li><li>Parceiros confirmados por escrito</li><li>Cotação: custo total e por pessoa</li><li>Preço com margem de pelo menos 30% e mínimo de vagas para empatar</li><li>Evento no Sympla com lotes e política de cancelamento</li><li>Divulgação: anúncio, carrossel, stories, comunidade e privado</li><li>Cronograma do dia, com quem faz o quê</li><li>Fechamento em até 3 dias: entradas, saídas, lucro e feedback</li></ol></div>
+  </section>
+
+  <section class="view" id="v-financeiro">
+    <div class="head"><div><h1>Financeiro</h1><p>Tudo que entra e sai do club, e quanto falta das dívidas.</p></div><div class="bar"><button data-add="entries">Novo lançamento</button><button class="ghost" data-add="debts">Nova dívida</button></div></div>
+    <div class="kpis" id="finkpis"></div>
+    <div class="card"><h2>Lucro por evento</h2><div class="scroll" id="byev"></div></div>
+    <div class="card"><h2>Lançamentos</h2><div class="scroll" id="t-entries"></div></div>
+    <div class="card"><h2>Dívidas</h2><div class="scroll" id="t-debts"></div></div>
+  </section>
+
+  <section class="view" id="v-tarefas">
+    <div class="head"><div><h1>Tarefas</h1><p>Cada tarefa com dona e prazo. Revisem na reunião semanal.</p></div><button data-add="tasks">Nova tarefa</button></div>
+    <div class="bar"><select class="f" id="fOwner" aria-label="Filtrar por dona"><option value="">Todas</option><option>Ana Clara</option><option>Mayara</option><option>As duas</option></select><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="fDone"> Mostrar concluídas</label></div>
+    <div class="card"><div class="scroll" id="t-tasks"></div></div>
+  </section>
+
+  <section class="view" id="v-parcerias">
+    <div class="head"><div><h1>Parcerias</h1><p>Lugares, marcas e profissionais, do primeiro contato ao fechamento.</p></div><button data-add="partners">Nova parceria</button></div>
+    <div class="card"><div class="scroll" id="t-partners"></div></div>
+  </section>
+
+  <section class="view" id="v-metas">
+    <div class="head"><div><h1>Metas</h1><p>Atualizem o número atual toda semana.</p></div><button data-add="goals">Nova meta</button></div>
+    <div class="card" id="goalfull"></div>
+    <div class="card"><div class="scroll" id="t-goals"></div></div>
+  </section>
+
+  <section class="view" id="v-documentos">
+    <div class="head"><div><h1>Documentos</h1><p>Todos os arquivos do club.</p></div></div>
+    <div class="links">
+      <a href="https://claude.ai/artifact/VPVUKKwMLdvycJDpeBpvck"><b>Central do club</b><span>Metas, eventos, marketing, financeiro e diretrizes</span></a>
+      <a href="https://claude.ai/artifact/5WRHgc81nhvJyG1BU36v59"><b>Reunião de 01/12</b><span>Decisões e plano de reorganização</span></a>
+      <a href="https://claude.ai/artifact/2rscxipmY3FySvftDUQ2Bm"><b>Planilha financeira</b><span>Versão em planilha do financeiro</span></a>
+      <a href="https://claude.ai/artifact/MTz66DMZewkb18dNtQPzAJ"><b>Membros da comunidade</b><span>375 meninas, divididas entre as duas</span></a>
+      <a href="https://claude.ai/artifact/66TXRBuWFBSTJTPaNvdyic"><b>Plano de ação</b><span>Primeiro plano e funções</span></a>
+      <a href="https://claude.ai/artifact/WzTn7JxzUc2F6g3rejVXP1"><b>Plano de crescimento</b><span>Estratégia de crescimento</span></a>
+      <a href="https://claude.ai/artifact/LEyRxEuBwYgakNuqyDCvkr"><b>Plano de vendas</b><span>Semana de vendas dos eventos</span></a>
+      <a href="https://claude.ai/artifact/WXd4bLnQzm5MmTjyvFXaM7"><b>Eventos no Sympla</b><span>Textos, ingressos e configurações</span></a>
+      <a href="https://claude.ai/artifact/9SucgJ16YJMwjw8Mt8Q7Lc"><b>Pilates entre Motores</b><span>Apresentação para parceiros</span></a>
+      <a href="https://claude.ai/artifact/6ctNixo5dGUk52kNHb8StH"><b>Perfil do Instagram</b><span>Bio, destaques e linha editorial</span></a>
+      <a href="https://claude.ai/artifact/7EKK3UF6uD1mmiCSmQN4F7"><b>Landing page</b><span>Design da página do club</span></a>
+      <a href="https://pequena-londre-club.vercel.app"><b>Site no ar</b><span>pequena-londre-club.vercel.app</span></a>
+    </div>
+  </section>
+
+  <section class="view" id="v-diretrizes">
+    <div class="head"><div><h1>Diretrizes</h1><p>Na dúvida: isso aproxima as meninas ou afasta?</p></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Valores</h2><ul class="rules"><li><b>Amizade de verdade:</b> o club existe para conexões</li><li><b>Acolhimento:</b> toda menina é bem-vinda, sozinha ou acompanhada</li><li><b>Experiência acima de brinde:</b> a polaroid já é o presente</li><li><b>Feito com cuidado:</b> um evento por vez, bem feito</li></ul>
+      <h2 style="margin-top:18px">Regras da comunidade</h2><ol class="rules"><li>Respeito sempre, sem ofensas ou fofoca</li><li>Sem spam ou venda sem combinar</li><li>Sem política partidária</li><li>Prints e fotos só com autorização</li><li>Desrespeito: aviso no privado; na segunda vez, sai do grupo</li></ol></div>
+      <div class="card"><h2>Hate e ataques</h2><ol class="rules"><li>Não responder em público nem citar o grupo rival</li><li>Registrar tudo: prints com data e perfil</li><li>Moderar: apagar, restringir, bloquear e filtrar palavras</li><li>Denunciar perfis falsos ou assédio</li><li>Responder com conteúdo: eventos reais e depoimentos</li><li>Ameaça, difamação ou exposição de dados: advogado</li></ol>
+      <h2 style="margin-top:18px">Parcerias</h2><ul class="rules"><li>Só marcas que combinam com o club</li><li>Tudo combinado por escrito</li><li>Começar com permuta, cobrar depois do media kit</li><li>Fotos e menção para toda parceira</li></ul></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<dialog id="dlg"><form id="frm" method="dialog"><h2 id="dlgT"></h2><div id="fields" style="display:grid;gap:12px"></div><div class="row"><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div></form></dialog>
+
+<script>
+{
+const OWN=['Ana Clara','Mayara','As duas'];
+const SCH={
+  tasks:{t:'tarefa',f:[['title','Tarefa','text'],['owner','Dona','sel',OWN],['area','Área','sel',['Eventos','Marketing','Financeiro','Parcerias','Comunidade']],['due','Prazo','date'],['done','Concluída','chk']]},
+  events:{t:'evento',f:[['name','Evento','text'],['date','Data','date'],['salesOpen','Abre vendas','date'],['price','Valor (R$)','num'],['spots','Vagas','num'],['sold','Vendidas','num'],['status','Status','sel',['Planejando','Vendendo','Esgotado','Realizado','Cancelado']],['notes','Observação','text']]},
+  entries:{t:'lançamento',f:[['date','Data','date'],['event','Evento ou área','text'],['desc','Descrição','text'],['type','Tipo','sel',['Entrada','Saída']],['value','Valor (R$)','num']]},
+  debts:{t:'dívida',f:[['who','Para quem','text'],['what','O que é','text'],['total','Valor total (R$)','num'],['paid','Já pago (R$)','num'],['due','Vencimento','date'],['status','Status','sel',['Em aberto','Negociando','Quitada']]]},
+  partners:{t:'parceria',f:[['name','Nome','text'],['kind','Tipo','sel',['Local','Marca','Profissional','Mídia']],['contact','Contato','text'],['stage','Etapa','sel',['Prospectar','Contatada','Negociando','Fechada','Recusou']],['deal','Acordo','text'],['notes','Observação','text']]},
+  goals:{t:'meta',f:[['name','Meta','text'],['current','Atual','num'],['target','Alvo','num'],['unit','Unidade','text'],['due','Até','date']]}
+};
+const S={tasks:[],events:[],entries:[],debts:[],partners:[],goals:[]};
+let db=null,ro=true;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=new Date();today.setHours(0,0,0,0);
+const pd=s=>{if(!s)return null;const[a,b,c]=String(s).split('-').map(Number);return a?new Date(a,b-1,c):null};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—'};
+const days=s=>{const d=pd(s);return d?Math.round((d-today)/864e5):null};
+$('today').textContent=today.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function msg(t){$('msg').innerHTML=t?'<div class="note">'+esc(t)+'</div>':''}
+
+function table(c,rows,cols){
+  if(!rows.length)return '<p class="empty">Nada por aqui ainda. Use o botão acima para adicionar.</p>';
+  const head='<thead><tr>'+cols.map(x=>'<th class="'+(x[2]||'')+'">'+esc(x[1])+'</th>').join('')+'<th></th></tr></thead>';
+  const body=rows.map(r=>'<tr class="'+(r.done?'done':'')+'">'+cols.map(x=>'<td class="'+(x[2]||'')+'" data-l="'+esc(x[1])+'">'+x[3](r)+'</td>').join('')+'<td class="act">'+(ro?'':'<button class="mini" data-ed="'+c+'|'+esc(r.id)+'">Editar</button> <button class="mini del" data-del="'+c+'|'+esc(r.id)+'">Excluir</button>')+'</td></tr>').join('');
+  return '<table class="stack">'+head+'<tbody>'+body+'</tbody></table>';
+}
+const tag=v=>v?'<span class="tag '+esc(String(v).replace(/ /g,'-'))+'">'+esc(v)+'</span>':'';
+const txt=k=>r=>esc(r[k]);
+
+function fin(){
+  const ent=S.entries.filter(e=>e.type==='Entrada').reduce((a,e)=>a+(+e.value||0),0);
+  const sai=S.entries.filter(e=>e.type==='Saída').reduce((a,e)=>a+(+e.value||0),0);
+  const debt=S.debts.filter(d=>d.status!=='Quitada').reduce((a,d)=>a+Math.max(0,(+d.total||0)-(+d.paid||0)),0);
+  return{ent,sai,saldo:ent-sai,debt};
+}
+const sorted=(a,k)=>[...a].sort((x,y)=>String(x[k]||'9').localeCompare(String(y[k]||'9')));
+
+function render(){
+  const F=fin();
+  const up=sorted(S.events.filter(e=>!['Realizado','Cancelado'].includes(e.status)),'date');
+  const nx=up.find(e=>e.date&&days(e.date)>=0)||up[0];
+  const open=S.tasks.filter(t=>!t.done);
+  const late=open.filter(t=>t.due&&days(t.due)<0);
+  $('kpis').innerHTML=[
+    ['Saldo do club','<span class="'+(F.saldo<0?'neg':'')+'">'+brl(F.saldo)+'</span>','entradas menos saídas'],
+    ['Dívidas em aberto','<span class="'+(F.debt>0?'neg':'')+'">'+brl(F.debt)+'</span>',S.debts.filter(d=>d.status!=='Quitada').length+' dívida(s)'],
+    ['Próximo evento',nx?esc(nx.name):'—',nx&&nx.date?(days(nx.date)===0?'é hoje':'em '+days(nx.date)+' dias · '+fd(nx.date)):'sem data'],
+    ['Tarefas atrasadas','<span class="'+(late.length?'neg':'')+'">'+late.length+'</span>',open.length+' abertas no total']
+  ].map(k=>'<div class="kpi"><span>'+k[0]+'</span><div class="big">'+k[1]+'</div><em>'+k[2]+'</em></div>').join('');
+
+  $('evlist').innerHTML=up.length?up.slice(0,5).map(e=>{const sp=+e.spots||0,so=+e.sold||0,p=sp?Math.min(100,so/sp*100):0;return '<div class="ev"><div><b>'+esc(e.name)+'</b><span class="d">'+fd(e.date)+(e.status?' · '+esc(e.status):'')+'</span></div><div class="m"><div class="meter"><i style="width:'+p+'%"></i></div><div class="n">'+so+' de '+(sp||'?')+' vagas'+(sp&&so<sp?' · faltam '+(sp-so):'')+'</div></div><div class="r">'+brl(so*(+e.price||0))+'</div></div>'}).join(''):'<p class="empty">Nenhum evento cadastrado.</p>';
+
+  const wk=sorted(open.filter(t=>!t.due||days(t.due)<=7),'due');
+  $('week').innerHTML=wk.length?wk.map(t=>{const d=days(t.due);return '<label class="task"><input type="checkbox" data-tick="'+esc(t.id)+'"'+(ro?' disabled':'')+'><span><span>'+esc(t.title)+'</span><br><span class="who">'+esc(t.owner||'')+' · <span class="'+(d!==null&&d<0?'late':'')+'">'+(t.due?(d<0?'atrasada desde '+fd(t.due):'até '+fd(t.due)):'sem prazo')+'</span></span></span></label>'}).join(''):'<p class="empty">Nada para esta semana.</p>';
+
+  const gl=S.goals.map(g=>{const p=+g.target?Math.min(100,(+g.current||0)/(+g.target)*100):0;return '<div class="goal"><div class="top"><span>'+esc(g.name)+'</span><b style="white-space:nowrap">'+esc(g.current??0)+' / '+esc(g.target??'?')+' '+esc(g.unit||'')+'</b></div><div class="meter"><i style="width:'+p+'%"></i></div></div>'}).join('')||'<p class="empty">Nenhuma meta cadastrada.</p>';
+  $('goalmini').innerHTML=gl;$('goalfull').innerHTML='<h2>Progresso</h2>'+gl;
+
+  const st=SCH.partners.f[3][3];
+  $('pipe').innerHTML=st.map(s=>'<span class="chip">'+esc(s)+': '+S.partners.filter(p=>p.stage===s).length+'</span>').join('');
+
+  $('finkpis').innerHTML=[['Entradas',brl(F.ent)],['Saídas',brl(F.sai)],['Saldo','<span class="'+(F.saldo<0?'neg':'')+'">'+brl(F.saldo)+'</span>'],['Dívidas em aberto','<span class="'+(F.debt>0?'neg':'')+'">'+brl(F.debt)+'</span>']].map(k=>'<div class="kpi"><span>'+k[0]+'</span><div class="big">'+k[1]+'</div></div>').join('');
+  const evs=[...new Set(S.entries.map(e=>e.event||'Sem evento'))];
+  const be=evs.map(n=>{const r=S.entries.filter(e=>(e.event||'Sem evento')===n);const a=r.filter(e=>e.type==='Entrada').reduce((s,e)=>s+(+e.value||0),0),b=r.filter(e=>e.type==='Saída').reduce((s,e)=>s+(+e.value||0),0);return{n,a,b}});
+  $('byev').innerHTML=be.length?'<table class="stack"><thead><tr><th>Evento</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Lucro</th><th class="num">Margem</th></tr></thead><tbody>'+be.map(x=>'<tr><td data-l="Evento">'+esc(x.n)+'</td><td class="num" data-l="Entradas">'+brl(x.a)+'</td><td class="num" data-l="Saídas">'+brl(x.b)+'</td><td class="num '+(x.a-x.b<0?'neg':'')+'" data-l="Lucro">'+brl(x.a-x.b)+'</td><td class="num" data-l="Margem">'+(x.b?Math.round((x.a-x.b)/x.b*100)+'%':'—')+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Lance entradas e saídas para ver o lucro de cada evento.</p>';
+
+  $('t-entries').innerHTML=table('entries',sorted(S.entries,'date').reverse(),[['date','Data','',r=>fd(r.date)],['event','Evento',' ',txt('event')],['desc','Descrição','',txt('desc')],['type','Tipo','',r=>tag(r.type)],['value','Valor','num',r=>brl(r.value)]]);
+  $('t-debts').innerHTML=table('debts',sorted(S.debts,'due'),[['who','Para quem','',txt('who')],['what','O que é','',txt('what')],['total','Total','num',r=>brl(r.total)],['paid','Pago','num',r=>brl(r.paid)],['f','Falta','num',r=>brl(Math.max(0,(+r.total||0)-(+r.paid||0)))],['due','Vence','',r=>fd(r.due)],['status','Status','',r=>tag(r.status)]]);
+  $('t-events').innerHTML=table('events',sorted(S.events,'date'),[['name','Evento','',r=>'<b>'+esc(r.name)+'</b>'+(r.notes?'<br><span style="color:var(--mute);font-size:13px">'+esc(r.notes)+'</span>':'')],['date','Data','',r=>fd(r.date)],['salesOpen','Vendas','',r=>fd(r.salesOpen)],['price','Valor','num',r=>r.price?brl(r.price):'—'],['sold','Vendidas','num',r=>(+r.sold||0)+' / '+(r.spots||'?')],['status','Status','',r=>tag(r.status)]]);
+  const fo=$('fOwner').value,showD=$('fDone').checked;
+  $('t-tasks').innerHTML=table('tasks',sorted(S.tasks.filter(t=>(!fo||t.owner===fo)&&(showD||!t.done)),'due'),[['title','Tarefa','',txt('title')],['owner','Dona','',txt('owner')],['area','Área','',txt('area')],['due','Prazo','',r=>{const d=days(r.due);return '<span class="'+(!r.done&&d!==null&&d<0?'late':'')+'">'+fd(r.due)+'</span>'}],['done','Feita','',r=>r.done?'Sim':'Não']]);
+  $('t-partners').innerHTML=table('partners',[...S.partners].sort((a,b)=>st.indexOf(a.stage)-st.indexOf(b.stage)),[['name','Nome','',r=>'<b>'+esc(r.name)+'</b>'],['kind','Tipo','',txt('kind')],['stage','Etapa','',r=>tag(r.stage)],['deal','Acordo','',txt('deal')],['contact','Contato','',txt('contact')],['notes','Observação','',txt('notes')]]);
+  $('t-goals').innerHTML=table('goals',S.goals,[['name','Meta','',txt('name')],['current','Atual','num',r=>esc(r.current??0)],['target','Alvo','num',r=>esc(r.target??'')],['unit','Unidade','',txt('unit')],['due','Até','',r=>fd(r.due)]]);
+  document.querySelectorAll('[data-add]').forEach(b=>b.style.display=ro?'none':'');
+}
+
+let edit=null;
+function openForm(c,id){
+  const r=id?S[c].find(x=>x.id===id):{};edit={c,id};
+  $('dlgT').textContent=(id?'Editar ':'Nova ')+SCH[c].t;
+  if(!id&&['events','partners'].includes(c))$('dlgT').textContent='Novo '+SCH[c].t;
+  $('fields').innerHTML=SCH[c].f.map(([k,l,t,o])=>{const v=r[k]??'';
+    if(t==='sel')return '<label>'+esc(l)+'<select class="f" id="x_'+k+'">'+o.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+    if(t==='chk')return '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="x_'+k+'"'+(v?' checked':'')+'> '+esc(l)+'</label>';
+    return '<label>'+esc(l)+'<input class="f" id="x_'+k+'" type="'+(t==='num'?'number':t)+'"'+(t==='num'?' step="any"':'')+' value="'+esc(v)+'"></label>'}).join('');
+  $('dlg').showModal();
+}
+$('cancel').onclick=()=>$('dlg').close();
+$('frm').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(!edit||!db)return;
+  const o={};for(const[k,,t]of SCH[edit.c].f){const el=$('x_'+k);o[k]=t==='chk'?el.checked:t==='num'?(el.value===''?null:+el.value):el.value.trim()}
+  o.updated=new Date().toISOString();
+  try{const col=db.collection(edit.c);await (edit.id?col.doc(edit.id):col.doc()).set(o);$('dlg').close()}catch(e){msg('Não foi possível salvar: '+(e&&e.message||'erro'))}
+});
+document.addEventListener('click',async ev=>{
+  const a=ev.target.closest('[data-add]');if(a){openForm(a.dataset.add);return}
+  const e=ev.target.closest('[data-ed]');if(e){const[c,id]=e.dataset.ed.split('|');openForm(c,id);return}
+  const d=ev.target.closest('[data-del]');if(d){
+    if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Confirmar?';setTimeout(()=>{d.dataset.sure='';d.textContent='Excluir'},4000);return}
+    const[c,id]=d.dataset.del.split('|');try{await db.collection(c).doc(id).delete()}catch(x){msg('Não foi possível excluir.')}}
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target;
+  if(t.dataset&&t.dataset.tick&&db){try{await db.collection('tasks').doc(t.dataset.tick).update({done:true})}catch(x){msg('Não foi possível marcar a tarefa.')}}
+  if(t.id==='fOwner'||t.id==='fDone')render();
+});
+
+
+const SEED={events:{serra:{name:'Bate e volta na Serra',date:'2026-12-06',salesOpen:'2026-11-10',price:385,spots:22,sold:0,status:'Vendendo',notes:'Van, passeio e comidas inclusos. Atualizar vendidas.'},reformer:{name:'Reformer Day · Vitra Pilates',date:'',salesOpen:'',price:null,spots:null,sold:0,status:'Vendendo',notes:'Collab Vitra. Preencher data e vagas.'},desacelera:{name:'Desacelera',date:'2027-01-17',salesOpen:'2026-12-20',price:115,spots:null,sold:0,status:'Planejando',notes:'Valor aproximado. Confirmar data.'},motores:{name:'Pilates entre Motores',date:'',salesOpen:'',price:null,spots:null,sold:0,status:'Planejando',notes:''},corrida:{name:'Corrida das meninas',date:'2027-03-08',salesOpen:'2027-02-08',price:null,spots:null,sold:0,status:'Planejando',notes:'Dia da Mulher e 1 ano do club.'}},
+partners:{vitra:{name:'Vitra Pilates',kind:'Local',contact:'',stage:'Fechada',deal:'Collab Reformer Day',notes:''},slim:{name:'Slim Day',kind:'Marca',contact:'',stage:'Fechada',deal:'Vales para o kit',notes:''},mf:{name:'MF Brand',kind:'Marca',contact:'@mayfernandesbrand',stage:'Fechada',deal:'15% off por 30 dias',notes:''},elaine:{name:'Elaine Puzippe',kind:'Profissional',contact:'',stage:'Fechada',deal:'Limpeza de pele (prêmio da raspadinha)',notes:''}},
+goals:{membros:{name:'Meninas na comunidade',current:375,target:500,unit:'meninas',due:'2027-03-31'},eventos:{name:'Eventos realizados no trimestre',current:0,target:3,unit:'eventos',due:'2027-03-31'},dividas:{name:'Dívidas quitadas',current:0,target:100,unit:'%',due:'2027-03-31'}},
+tasks:{t1:{title:'Listar todas as dívidas com valor e vencimento',owner:'As duas',area:'Financeiro',due:'2026-12-04',done:false},t2:{title:'Fechar lista da van da Serra',owner:'Ana Clara',area:'Eventos',due:'2026-12-04',done:false},t3:{title:'Terminar envio das mensagens da Serra (lista da Mayara)',owner:'Mayara',area:'Comunidade',due:'2026-12-03',done:false},t4:{title:'Fechar financeiro da Serra',owner:'Mayara',area:'Financeiro',due:'2026-12-09',done:false},t5:{title:'Montar o media kit',owner:'Ana Clara',area:'Parcerias',due:'2026-12-15',done:false},t6:{title:'Abrir vendas do Desacelera no Sympla',owner:'Ana Clara',area:'Eventos',due:'2026-12-20',done:false},t7:{title:'Salvar prints do hate com data e perfil',owner:'As duas',area:'Marketing',due:'2026-12-05',done:false}},
+entries:{},debts:{}};
+function localDB(){
+  const K='painel-plc-v1';let st;
+  try{st=JSON.parse(localStorage.getItem(K))}catch(e){}
+  if(!st)st=JSON.parse(JSON.stringify(SEED));
+  const subs={};
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+  const emit=c=>(subs[c]||[]).forEach(f=>f(snap(c)));
+  const snap=c=>({metadata:{fromCache:false},docs:Object.entries(st[c]||{}).map(([id,v])=>({id,data:()=>v}))});
+  return{collection:c=>({
+    onSnapshot(cb){(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>cb(snap(c)));return()=>{}},
+    doc(id){id=id||Math.random().toString(36).slice(2,10);return{
+      async set(o){st[c]=st[c]||{};st[c][id]=o;save();emit(c)},
+      async update(o){if(!st[c]?.[id])throw new Error('não encontrado');Object.assign(st[c][id],o);save();emit(c)},
+      async delete(){if(st[c])delete st[c][id];save();emit(c)}}}
+  })};
+}
+
+function route(){const v=(location.hash||'#painel').slice(1);const ok=$('v-'+v)?v:'painel';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
+addEventListener('hashchange',route);route();render();
+
+(async()=>{
+  const timer=setTimeout(()=>msg('Os dados ainda não carregaram. Verifique a conexão; a página atualiza sozinha.'),10000);
+  db=window.claude?.use?await window.claude.use('db').catch(()=>null):null;
+  if(!db){db=localDB();clearTimeout(timer);msg('Modo local: os dados ficam salvos só neste navegador.')}
+  if(window.claude)try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;ro=w===false}catch(x){ro=false}
+  else ro=false;
+  let got=0;
+  for(const c of Object.keys(S)){
+    db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache&&++got>=6){clearTimeout(timer);if(window.claude)msg('')}render()},e=>{clearTimeout(timer);msg('Não foi possível carregar parte dos dados ('+(e&&e.code||'erro')+').')});
+  }
+})();
+}
+</script>
+</body>
+</html>
