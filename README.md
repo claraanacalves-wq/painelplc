@@ -6,12 +6,13 @@ Painel interno do Pequena Londres Club: visão geral, eventos, financeiro, taref
 
 ## Onde os dados ficam
 
-- **Aberto dentro do Claude** (artifact): os dados são compartilhados entre Ana Clara e Mayara.
-- **Aberto fora do Claude** (GitHub Pages, Vercel ou arquivo local): roda em modo local, e os dados ficam salvos só no navegador de quem abriu.
+Os dados ficam no Supabase (projeto `painelplc`), na tabela `items`. Só entra quem recebe um link de acesso por e-mail e está na tabela `allowed_emails`.
 
-Para ter os dados sincronizados fora do Claude, é preciso ligar um banco (Supabase ou Firebase) com login.
+- O esquema e os dados iniciais estão em `supabase/schema.sql`.
+- Para liberar alguém: em Authentication → Users, use "Invite user" e, no SQL Editor, rode `insert into allowed_emails values ('email@exemplo.com');`.
+- A chave `sb_publishable_...` no `index.html` é pública por design; a proteção vem das regras (RLS) do banco.
+- Aberto dentro do Claude (artifact), o painel usa o banco do próprio Claude.
 
 ## Publicar
 
-- **Vercel:** importe este repositório e faça o deploy, sem nenhuma configuração.
-- **GitHub Pages:** Settings → Pages → Branch `main` / root.
+- **Vercel:** cada push na `main` publica sozinho.

@@ -87,6 +87,7 @@ dialog::backdrop{background:rgba(30,10,10,.45)}
 dialog form{padding:20px;display:grid;gap:12px}
 dialog label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+[hidden]{display:none!important}
 .view{display:none}.view.on{display:block}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;position:sticky;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;z-index:5}nav .brand,nav .foot{display:none}nav a{flex:none;padding:8px 12px}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){main{padding-top:18px}.ev{grid-template-columns:minmax(0,1fr) auto}.ev .m{grid-column:1/-1;order:3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td.act{justify-content:flex-end}}
@@ -105,7 +106,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <a href="#metas" data-v="metas">Metas</a>
   <a href="#documentos" data-v="documentos">Documentos</a>
   <a href="#diretrizes" data-v="diretrizes">Diretrizes</a>
-  <div class="foot">Ana Clara e Mayara · dados ao vivo para as duas</div>
+  <div class="foot">Ana Clara e Mayara · dados ao vivo para as duas<br><span id="who"></span> <button class="mini" id="logout" hidden style="color:#fff;border-color:rgba(255,255,255,.5);margin-top:6px">Sair</button></div>
 </nav>
 <main>
   <div id="msg"></div>
@@ -184,8 +185,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </main>
 </div>
 
+<div id="login" hidden style="position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:20px"><form id="lform" class="card" style="width:min(420px,100%);display:grid;gap:12px"><h1 style="color:var(--red)">Painel do PLC</h1><p style="margin:0;color:var(--mute)">Entre com seu e-mail. Vamos te mandar um link de acesso.</p><input class="f" id="lemail" type="email" autocomplete="email" placeholder="seu@email.com" aria-label="E-mail" required><button id="lbtn" type="submit">Receber link</button><p id="lmsg" role="status" style="margin:0;font-size:14px"></p></form></div>
 <dialog id="dlg"><form id="frm" method="dialog"><h2 id="dlgT"></h2><div id="fields" style="display:grid;gap:12px"></div><div class="row"><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div></form></dialog>
 
+<script src="supabase.js"></script>
 <script>
 {
 const OWN=['Ana Clara','Mayara','As duas'];
@@ -298,26 +301,42 @@ document.addEventListener('change',async ev=>{
 });
 
 
-const SEED={events:{serra:{name:'Bate e volta na Serra',date:'2026-12-06',salesOpen:'2026-11-10',price:385,spots:22,sold:0,status:'Vendendo',notes:'Van, passeio e comidas inclusos. Atualizar vendidas.'},reformer:{name:'Reformer Day · Vitra Pilates',date:'',salesOpen:'',price:null,spots:null,sold:0,status:'Vendendo',notes:'Collab Vitra. Preencher data e vagas.'},desacelera:{name:'Desacelera',date:'2027-01-17',salesOpen:'2026-12-20',price:115,spots:null,sold:0,status:'Planejando',notes:'Valor aproximado. Confirmar data.'},motores:{name:'Pilates entre Motores',date:'',salesOpen:'',price:null,spots:null,sold:0,status:'Planejando',notes:''},corrida:{name:'Corrida das meninas',date:'2027-03-08',salesOpen:'2027-02-08',price:null,spots:null,sold:0,status:'Planejando',notes:'Dia da Mulher e 1 ano do club.'}},
-partners:{vitra:{name:'Vitra Pilates',kind:'Local',contact:'',stage:'Fechada',deal:'Collab Reformer Day',notes:''},slim:{name:'Slim Day',kind:'Marca',contact:'',stage:'Fechada',deal:'Vales para o kit',notes:''},mf:{name:'MF Brand',kind:'Marca',contact:'@mayfernandesbrand',stage:'Fechada',deal:'15% off por 30 dias',notes:''},elaine:{name:'Elaine Puzippe',kind:'Profissional',contact:'',stage:'Fechada',deal:'Limpeza de pele (prêmio da raspadinha)',notes:''}},
-goals:{membros:{name:'Meninas na comunidade',current:375,target:500,unit:'meninas',due:'2027-03-31'},eventos:{name:'Eventos realizados no trimestre',current:0,target:3,unit:'eventos',due:'2027-03-31'},dividas:{name:'Dívidas quitadas',current:0,target:100,unit:'%',due:'2027-03-31'}},
-tasks:{t1:{title:'Listar todas as dívidas com valor e vencimento',owner:'As duas',area:'Financeiro',due:'2026-12-04',done:false},t2:{title:'Fechar lista da van da Serra',owner:'Ana Clara',area:'Eventos',due:'2026-12-04',done:false},t3:{title:'Terminar envio das mensagens da Serra (lista da Mayara)',owner:'Mayara',area:'Comunidade',due:'2026-12-03',done:false},t4:{title:'Fechar financeiro da Serra',owner:'Mayara',area:'Financeiro',due:'2026-12-09',done:false},t5:{title:'Montar o media kit',owner:'Ana Clara',area:'Parcerias',due:'2026-12-15',done:false},t6:{title:'Abrir vendas do Desacelera no Sympla',owner:'Ana Clara',area:'Eventos',due:'2026-12-20',done:false},t7:{title:'Salvar prints do hate com data e perfil',owner:'As duas',area:'Marketing',due:'2026-12-05',done:false}},
-entries:{},debts:{}};
-function localDB(){
-  const K='painel-plc-v1';let st;
-  try{st=JSON.parse(localStorage.getItem(K))}catch(e){}
-  if(!st)st=JSON.parse(JSON.stringify(SEED));
-  const subs={};
-  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
-  const emit=c=>(subs[c]||[]).forEach(f=>f(snap(c)));
-  const snap=c=>({metadata:{fromCache:false},docs:Object.entries(st[c]||{}).map(([id,v])=>({id,data:()=>v}))});
+
+const SUPA_URL='https://dmdjukizpqtqxsplepnq.supabase.co',SUPA_KEY='sb_publishable_WdGcR24HApZmkOv9QKmtLQ_Xz7V0qUq';
+async function supaDB(){
+  const {createClient}=window.supabase;
+  const sb=createClient(SUPA_URL,SUPA_KEY);
+  let {data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin(sb);return null}
+  $('who').textContent=session.user.email;$('logout').hidden=false;
+  $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  const subs={},cache={};
+  const emit=c=>(subs[c]||[]).forEach(f=>f({metadata:{fromCache:false},docs:Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>v}))}));
+  const {data,error}=await sb.from('items').select('col,id,data');
+  if(error){msg('Não foi possível carregar os dados: '+error.message);return null}
+  if(!data.length)msg('Seu e-mail entrou, mas ainda não está liberado no painel. Fale com a Ana Clara.');
+  for(const r of data){(cache[r.col]=cache[r.col]||{})[r.id]=r.data}
+  sb.channel('items').on('postgres_changes',{event:'*',schema:'public',table:'items'},p=>{
+    const r=p.new&&p.new.col?p.new:p.old;if(!r||!r.col)return;
+    cache[r.col]=cache[r.col]||{};
+    if(p.eventType==='DELETE')delete cache[r.col][r.id];else cache[r.col][r.id]=p.new.data;
+    emit(r.col)}).subscribe();
+  const put=async(c,id,o)=>{cache[c]=cache[c]||{};cache[c][id]=o;emit(c);const {error}=await sb.from('items').upsert({col:c,id,data:o,updated_at:new Date().toISOString()});if(error)throw error};
   return{collection:c=>({
-    onSnapshot(cb){(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>cb(snap(c)));return()=>{}},
-    doc(id){id=id||Math.random().toString(36).slice(2,10);return{
-      async set(o){st[c]=st[c]||{};st[c][id]=o;save();emit(c)},
-      async update(o){if(!st[c]?.[id])throw new Error('não encontrado');Object.assign(st[c][id],o);save();emit(c)},
-      async delete(){if(st[c])delete st[c][id];save();emit(c)}}}
+    onSnapshot(cb){(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>emit(c));return()=>{}},
+    doc(id){id=id||crypto.randomUUID().slice(0,8);return{
+      set:o=>put(c,id,o),
+      update:o=>put(c,id,{...(cache[c]?.[id]||{}),...o}),
+      async delete(){if(cache[c])delete cache[c][id];emit(c);const {error}=await sb.from('items').delete().eq('col',c).eq('id',id);if(error)throw error}}}
   })};
+}
+function showLogin(sb){
+  $('login').hidden=false;
+  $('lform').onsubmit=async e=>{e.preventDefault();const email=$('lemail').value.trim();if(!email)return;
+    $('lbtn').disabled=true;$('lmsg').textContent='Enviando...';
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+    $('lbtn').disabled=false;
+    $('lmsg').textContent=error?'Esse e-mail não tem acesso ao painel.':'Pronto! Abra o link que chegou no seu e-mail (veja também o spam).'};
 }
 
 function route(){const v=(location.hash||'#painel').slice(1);const ok=$('v-'+v)?v:'painel';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
@@ -326,7 +345,7 @@ addEventListener('hashchange',route);route();render();
 (async()=>{
   const timer=setTimeout(()=>msg('Os dados ainda não carregaram. Verifique a conexão; a página atualiza sozinha.'),10000);
   db=window.claude?.use?await window.claude.use('db').catch(()=>null):null;
-  if(!db){db=localDB();clearTimeout(timer);msg('Modo local: os dados ficam salvos só neste navegador.')}
+  if(!db){db=await supaDB().catch(e=>{msg('Não foi possível conectar: '+(e&&e.message||'erro'));return null});clearTimeout(timer);if(!db){ro=true;render();return}}
   if(window.claude)try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;ro=w===false}catch(x){ro=false}
   else ro=false;
   let got=0;
