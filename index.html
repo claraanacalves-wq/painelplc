@@ -108,6 +108,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .col .empty{font-size:13px;text-align:center;padding:16px 4px}
 @media(max-width:1100px){.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.kanban{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .big{font-size:26px}}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.roles h3{font:600 16px Poppins,sans-serif;color:var(--red);margin:0 0 6px}.roles p{margin:0 0 8px;font-size:14px}.roles .hint{background:var(--pink);color:var(--pinkink);border-radius:10px;padding:8px 10px;font-size:13px}@media(max-width:900px){.roles{grid-template-columns:minmax(0,1fr)}}
 .view{display:none}.view.on{display:block}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;position:sticky;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;z-index:5}nav .brand,nav .foot{display:none}nav a{flex:none;padding:8px 12px}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){main{padding-top:18px}.ev{grid-template-columns:minmax(0,1fr) auto}.ev .m{grid-column:1/-1;order:3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td.act{justify-content:flex-end}}
@@ -118,10 +119,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <div class="app">
 <nav id="nav">
   <div class="brand">Pequena Londres Club<small>Painel interno</small></div>
-  <a href="#painel" data-v="painel">Visão geral</a>
+  <a href="#tarefas" data-v="tarefas">Tarefas</a>
+  <a href="#painel" data-v="painel">Resumo</a>
   <a href="#eventos" data-v="eventos">Eventos</a>
   <a href="#financeiro" data-v="financeiro">Financeiro</a>
-  <a href="#tarefas" data-v="tarefas">Tarefas</a>
   <a href="#parcerias" data-v="parcerias">Parcerias</a>
   <a href="#metas" data-v="metas">Metas</a>
   <a href="#documentos" data-v="documentos">Documentos</a>
@@ -132,7 +133,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <div id="msg"></div>
 
   <section class="view" id="v-painel">
-    <div class="head"><div><h1>Visão geral</h1><p id="today"></p></div></div>
+    <div class="head"><div><h1>Resumo</h1><p id="today"></p></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card"><h2>Próximos eventos <small>vagas vendidas</small></h2><div id="evlist"></div></div>
@@ -200,6 +201,13 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
   <section class="view" id="v-diretrizes">
     <div class="head"><div><h1>Diretrizes</h1><p>Na dúvida: isso aproxima as meninas ou afasta?</p></div></div>
+    <div class="card"><h2>Quem faz o quê</h2>
+      <div class="roles">
+        <div><h3>Mayara · experiência</h3><p>Organiza cada evento do começo ao fim: roteiro, fornecedores, parceiros do dia, cotações, cronograma e tudo que acontece no local.</p><p class="hint">Precisa de apresentação do club para fechar parceria ou pedir orçamento? Pede para a Ana, que ela monta.</p></div>
+        <div><h3>Ana Clara · comercial e marketing</h3><p>Vendas, negociações e pagamento de parceiros. Divulgação, página ativa, crescer seguidores e comunidade, parcerias e permutas para os conteúdos. Espaços que dependem dos contatos dela, como a concessionária.</p></div>
+        <div><h3>As duas</h3><p>Ideias dos eventos e financeiro: sentar juntas, fazer as contas, definir preço e fechar o resultado de cada evento.</p></div>
+      </div>
+    </div>
     <div class="grid2">
       <div class="card"><h2>Valores</h2><ul class="rules"><li><b>Amizade de verdade:</b> o club existe para conexões</li><li><b>Acolhimento:</b> toda menina é bem-vinda, sozinha ou acompanhada</li><li><b>Experiência acima de brinde:</b> a polaroid já é o presente</li><li><b>Feito com cuidado:</b> um evento por vez, bem feito</li></ul>
       <h2 style="margin-top:18px">Regras da comunidade</h2><ol class="rules"><li>Respeito sempre, sem ofensas ou fofoca</li><li>Sem spam ou venda sem combinar</li><li>Sem política partidária</li><li>Prints e fotos só com autorização</li><li>Desrespeito: aviso no privado; na segunda vez, sai do grupo</li></ol></div>
@@ -396,7 +404,7 @@ function showLogin(sb){
     $('lmsg').textContent=error?'Esse e-mail não tem acesso ao painel.':'Pronto! Abra o link que chegou no seu e-mail (veja também o spam).'};
 }
 
-function route(){const v=(location.hash||'#painel').slice(1);const ok=$('v-'+v)?v:'painel';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
+function route(){const v=(location.hash||'#tarefas').slice(1);const ok=$('v-'+v)?v:'tarefas';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
 addEventListener('hashchange',route);route();render();
 
 (async()=>{
