@@ -36,7 +36,7 @@ main{padding:28px max(3vw,16px) 60px;max-width:1240px;width:100%}
 .note{background:var(--pink);color:var(--pinkink);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.kpi span{display:block;color:var(--mute);font-size:13px}
+.kpi>span{display:block;color:var(--mute);font-size:13px}
 .kpi .big{font-size:clamp(26px,3vw,34px);line-height:1.1;white-space:nowrap}
 .kpi em{font-style:normal;font-size:13px;color:var(--mute)}
 .neg{color:var(--red)}
@@ -88,6 +88,26 @@ dialog form{padding:20px;display:grid;gap:12px}
 dialog label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 [hidden]{display:none!important}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{background:transparent;color:var(--ink);min-height:38px;padding:6px 12px;font-weight:500;border-radius:9px}
+.seg button.on{background:var(--red);color:#fff}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:200px}
+.col.over{outline:2px dashed var(--red);outline-offset:-4px}
+.col h3{font:600 14px Poppins,sans-serif;margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.col h3 span{background:var(--pink);color:var(--pinkink);border-radius:20px;padding:1px 9px;font-size:12px}
+.col[data-s=done] h3 span{background:light-dark(#d9f2e4,#1d3a2b);color:var(--ok)}
+.tk{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--pink);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:grab;font-size:14px}
+.tk.late{border-left-color:var(--red)}
+.tk[data-s=done]{opacity:.6}
+.tk b{display:block;font-weight:600;line-height:1.35;margin-bottom:6px}
+.tk .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.tk .evt{flex:none;max-width:100%;background:var(--pink);color:var(--pinkink);border-radius:6px;padding:1px 7px;font-weight:600}
+.tk .nt{font-size:12px;color:var(--mute);margin-top:6px}
+.tk select{font:12px Poppins,sans-serif;margin-top:8px;width:100%;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--panel);color:var(--ink)}
+.col .empty{font-size:13px;text-align:center;padding:16px 4px}
+@media(max-width:1100px){.kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kanban{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .big{font-size:26px}}
 .view{display:none}.view.on{display:block}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;position:sticky;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;z-index:5}nav .brand,nav .foot{display:none}nav a{flex:none;padding:8px 12px}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){main{padding-top:18px}.ev{grid-template-columns:minmax(0,1fr) auto}.ev .m{grid-column:1/-1;order:3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td.act{justify-content:flex-end}}
@@ -139,9 +159,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   </section>
 
   <section class="view" id="v-tarefas">
-    <div class="head"><div><h1>Tarefas</h1><p>Cada tarefa com dona e prazo. Revisem na reunião semanal.</p></div><button data-add="tasks">Nova tarefa</button></div>
-    <div class="bar"><select class="f" id="fOwner" aria-label="Filtrar por dona"><option value="">Todas</option><option>Ana Clara</option><option>Mayara</option><option>As duas</option></select><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="fDone"> Mostrar concluídas</label></div>
-    <div class="card"><div class="scroll" id="t-tasks"></div></div>
+    <div class="head"><div><h1>Tarefas</h1><p id="countdown">Arraste os cards entre as colunas conforme o andamento.</p></div><button data-add="tasks">+ Nova tarefa</button></div>
+    <div class="kpis" id="tkpis"></div>
+    <div class="bar">
+      <div class="seg" id="fOwner" role="group" aria-label="Filtrar por dona"><button type="button" data-o="" class="on">Todas</button><button type="button" data-o="Ana Clara">Ana</button><button type="button" data-o="Mayara">Mayara</button><button type="button" data-o="As duas">As duas</button></div>
+      <select class="f" id="fEvent" aria-label="Filtrar por evento"><option value="">Todos os eventos</option></select>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="fSoon"> Só atrasadas e próximos 7 dias</label>
+    </div>
+    <div class="kanban" id="kanban"></div>
   </section>
 
   <section class="view" id="v-parcerias">
@@ -186,20 +211,22 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </div>
 
 <div id="login" hidden style="position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:20px"><form id="lform" class="card" style="width:min(420px,100%);display:grid;gap:12px"><h1 style="color:var(--red)">Painel do PLC</h1><p style="margin:0;color:var(--mute)">Entre com seu e-mail. Vamos te mandar um link de acesso.</p><input class="f" id="lemail" type="email" autocomplete="email" placeholder="seu@email.com" aria-label="E-mail" required><button id="lbtn" type="submit">Receber link</button><p id="lmsg" role="status" style="margin:0;font-size:14px"></p></form></div>
-<dialog id="dlg"><form id="frm" method="dialog"><h2 id="dlgT"></h2><div id="fields" style="display:grid;gap:12px"></div><div class="row"><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div></form></dialog>
+<dialog id="dlg"><form id="frm" method="dialog"><h2 id="dlgT"></h2><div id="fields" style="display:grid;gap:12px"></div><div class="row"><button type="button" class="ghost" id="delbtn" hidden style="margin-right:auto;color:var(--red)">Excluir</button><button type="button" class="ghost" id="cancel">Cancelar</button><button type="submit">Salvar</button></div></form></dialog>
 
 <script src="supabase.js"></script>
 <script>
 {
 const OWN=['Ana Clara','Mayara','As duas'];
 const SCH={
-  tasks:{t:'tarefa',f:[['title','Tarefa','text'],['owner','Dona','sel',OWN],['area','Área','sel',['Eventos','Marketing','Financeiro','Parcerias','Comunidade']],['due','Prazo','date'],['done','Concluída','chk']]},
+  tasks:{t:'tarefa',f:[['title','Tarefa','text'],['owner','Dona','sel',OWN],['event','Evento','evsel'],['status','Status','stsel'],['due','Prazo','date'],['notes','Observação','text']]},
   events:{t:'evento',f:[['name','Evento','text'],['date','Data','date'],['salesOpen','Abre vendas','date'],['price','Valor (R$)','num'],['spots','Vagas','num'],['sold','Vendidas','num'],['status','Status','sel',['Planejando','Vendendo','Esgotado','Realizado','Cancelado']],['notes','Observação','text']]},
   entries:{t:'lançamento',f:[['date','Data','date'],['event','Evento ou área','text'],['desc','Descrição','text'],['type','Tipo','sel',['Entrada','Saída']],['value','Valor (R$)','num']]},
   debts:{t:'dívida',f:[['who','Para quem','text'],['what','O que é','text'],['total','Valor total (R$)','num'],['paid','Já pago (R$)','num'],['due','Vencimento','date'],['status','Status','sel',['Em aberto','Negociando','Quitada']]]},
   partners:{t:'parceria',f:[['name','Nome','text'],['kind','Tipo','sel',['Local','Marca','Profissional','Mídia']],['contact','Contato','text'],['stage','Etapa','sel',['Prospectar','Contatada','Negociando','Fechada','Recusou']],['deal','Acordo','text'],['notes','Observação','text']]},
   goals:{t:'meta',f:[['name','Meta','text'],['current','Atual','num'],['target','Alvo','num'],['unit','Unidade','text'],['due','Até','date']]}
 };
+const ST=[['todo','A fazer'],['doing','Em andamento'],['wait','Aguardando'],['done','Concluído']];
+const tst=t=>t.status||(t.done?'done':'todo');
 const S={tasks:[],events:[],entries:[],debts:[],partners:[],goals:[]};
 let db=null,ro=true;
 const $=id=>document.getElementById(id);
@@ -234,7 +261,7 @@ function render(){
   const F=fin();
   const up=sorted(S.events.filter(e=>!['Realizado','Cancelado'].includes(e.status)),'date');
   const nx=up.find(e=>e.date&&days(e.date)>=0)||up[0];
-  const open=S.tasks.filter(t=>!t.done);
+  const open=S.tasks.filter(t=>tst(t)!=='done');
   const late=open.filter(t=>t.due&&days(t.due)<0);
   $('kpis').innerHTML=[
     ['Saldo do club','<span class="'+(F.saldo<0?'neg':'')+'">'+brl(F.saldo)+'</span>','entradas menos saídas'],
@@ -262,13 +289,34 @@ function render(){
   $('t-entries').innerHTML=table('entries',sorted(S.entries,'date').reverse(),[['date','Data','',r=>fd(r.date)],['event','Evento',' ',txt('event')],['desc','Descrição','',txt('desc')],['type','Tipo','',r=>tag(r.type)],['value','Valor','num',r=>brl(r.value)]]);
   $('t-debts').innerHTML=table('debts',sorted(S.debts,'due'),[['who','Para quem','',txt('who')],['what','O que é','',txt('what')],['total','Total','num',r=>brl(r.total)],['paid','Pago','num',r=>brl(r.paid)],['f','Falta','num',r=>brl(Math.max(0,(+r.total||0)-(+r.paid||0)))],['due','Vence','',r=>fd(r.due)],['status','Status','',r=>tag(r.status)]]);
   $('t-events').innerHTML=table('events',sorted(S.events,'date'),[['name','Evento','',r=>'<b>'+esc(r.name)+'</b>'+(r.notes?'<br><span style="color:var(--mute);font-size:13px">'+esc(r.notes)+'</span>':'')],['date','Data','',r=>fd(r.date)],['salesOpen','Vendas','',r=>fd(r.salesOpen)],['price','Valor','num',r=>r.price?brl(r.price):'—'],['sold','Vendidas','num',r=>(+r.sold||0)+' / '+(r.spots||'?')],['status','Status','',r=>tag(r.status)]]);
-  const fo=$('fOwner').value,showD=$('fDone').checked;
-  $('t-tasks').innerHTML=table('tasks',sorted(S.tasks.filter(t=>(!fo||t.owner===fo)&&(showD||!t.done)),'due'),[['title','Tarefa','',txt('title')],['owner','Dona','',txt('owner')],['area','Área','',txt('area')],['due','Prazo','',r=>{const d=days(r.due);return '<span class="'+(!r.done&&d!==null&&d<0?'late':'')+'">'+fd(r.due)+'</span>'}],['done','Feita','',r=>r.done?'Sim':'Não']]);
+  renderKanban(up);
   $('t-partners').innerHTML=table('partners',[...S.partners].sort((a,b)=>st.indexOf(a.stage)-st.indexOf(b.stage)),[['name','Nome','',r=>'<b>'+esc(r.name)+'</b>'],['kind','Tipo','',txt('kind')],['stage','Etapa','',r=>tag(r.stage)],['deal','Acordo','',txt('deal')],['contact','Contato','',txt('contact')],['notes','Observação','',txt('notes')]]);
   $('t-goals').innerHTML=table('goals',S.goals,[['name','Meta','',txt('name')],['current','Atual','num',r=>esc(r.current??0)],['target','Alvo','num',r=>esc(r.target??'')],['unit','Unidade','',txt('unit')],['due','Até','',r=>fd(r.due)]]);
   document.querySelectorAll('[data-add]').forEach(b=>b.style.display=ro?'none':'');
 }
 
+let fOw='';
+function renderKanban(up){
+  const evs=[...new Set(['Club (geral)',...S.events.map(e=>e.name).filter(Boolean),...S.tasks.map(t=>t.event).filter(Boolean)])];
+  const fe=$('fEvent'),cur=fe.value;fe.innerHTML='<option value="">Todos os eventos</option>'+evs.map(e=>'<option'+(e===cur?' selected':'')+'>'+esc(e)+'</option>').join('');
+  const all=S.tasks,done=all.filter(t=>tst(t)==='done').length,open=all.filter(t=>tst(t)!=='done');
+  const late=open.filter(t=>t.due&&days(t.due)<0).length,soon=open.filter(t=>t.due&&days(t.due)>=0&&days(t.due)<=7).length;
+  const own=n=>open.filter(t=>t.owner===n||t.owner==='As duas').length;
+  $('tkpis').innerHTML=[['Concluídas',done+'/'+all.length],['Atrasadas','<span class="'+(late?'neg':'')+'">'+late+'</span>'],['Vencem em 7 dias',soon],['Abertas com a Ana',own('Ana Clara')],['Abertas com a Mayara',own('Mayara')]].map(k=>'<div class="kpi"><span>'+k[0]+'</span><div class="big">'+k[1]+'</div></div>').join('');
+  const nx=(up||[]).find(e=>e.date&&days(e.date)>=0);
+  $('countdown').textContent=nx?(days(nx.date)===0?nx.name+' é hoje!':'Faltam '+days(nx.date)+' dias para '+nx.name+' ('+fd(nx.date)+').'):'Arraste os cards entre as colunas conforme o andamento.';
+  const soonOnly=$('fSoon').checked;
+  const list=all.filter(t=>(!fOw||t.owner===fOw||(fOw!=='As duas'&&t.owner==='As duas'))&&(!cur||t.event===cur)&&(!soonOnly||(tst(t)!=='done'&&t.due&&days(t.due)<=7)));
+  $('kanban').innerHTML=ST.map(([k,l])=>{const items=sorted(list.filter(t=>tst(t)===k),'due');
+    return '<div class="col" data-s="'+k+'"><h3>'+l+' <span>'+items.length+'</span></h3>'+(items.length?items.map(t=>{const d=days(t.due),lt=k!=='done'&&d!==null&&d<0;
+      return '<div class="tk'+(lt?' late':'')+'" data-s="'+k+'" data-id="'+esc(t.id)+'"'+(ro?'':' draggable="true"')+' tabindex="0"><b>'+esc(t.title)+'</b><div class="meta">'+(t.event?'<span class="evt">'+esc(t.event)+'</span>':'')+'<span>'+esc(t.owner||'Sem dona')+'</span><span class="'+(lt?'late':'')+'">'+(t.due?(lt?'atrasada · '+fd(t.due):'até '+fd(t.due)):'sem prazo')+'</span></div>'+(t.notes?'<div class="nt">'+esc(t.notes)+'</div>':'')+(ro?'':'<select data-mv="'+esc(t.id)+'" aria-label="Mover tarefa">'+ST.map(([a,b])=>'<option value="'+a+'"'+(a===k?' selected':'')+'>'+b+'</option>').join('')+'</select>')+'</div>'}).join(''):'<p class="empty">'+(k==='done'?'Arraste para cá o que ficou pronto':'Nada aqui')+'</p>')+'</div>'}).join('');
+}
+async function moveTask(id,st){const t=S.tasks.find(x=>x.id===id);if(!t||tst(t)===st)return;try{await db.collection('tasks').doc(id).update({status:st,done:st==='done'})}catch(x){msg('Não foi possível mover a tarefa.')}}
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.tk');if(c){e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.col');if(c){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const c=e.target.closest&&e.target.closest('.col');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.col');if(c){e.preventDefault();c.classList.remove('over');moveTask(e.dataTransfer.getData('text/plain'),c.dataset.s)}});
+$('fOwner').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fOw=b.dataset.o;[...$('fOwner').children].forEach(x=>x.classList.toggle('on',x===b));render()});
 let edit=null;
 function openForm(c,id){
   const r=id?S[c].find(x=>x.id===id):{};edit={c,id};
@@ -276,19 +324,27 @@ function openForm(c,id){
   if(!id&&['events','partners'].includes(c))$('dlgT').textContent='Novo '+SCH[c].t;
   $('fields').innerHTML=SCH[c].f.map(([k,l,t,o])=>{const v=r[k]??'';
     if(t==='sel')return '<label>'+esc(l)+'<select class="f" id="x_'+k+'">'+o.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+    if(t==='evsel'){const o2=[...new Set(['Club (geral)',...S.events.map(e=>e.name).filter(Boolean)])];return '<label>'+esc(l)+'<select class="f" id="x_'+k+'">'+o2.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
+    if(t==='stsel'){const cv=v||(r.done?'done':'todo');return '<label>'+esc(l)+'<select class="f" id="x_'+k+'">'+ST.map(([a,b])=>'<option value="'+a+'"'+(a===cv?' selected':'')+'>'+b+'</option>').join('')+'</select></label>'}
     if(t==='chk')return '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="x_'+k+'"'+(v?' checked':'')+'> '+esc(l)+'</label>';
     return '<label>'+esc(l)+'<input class="f" id="x_'+k+'" type="'+(t==='num'?'number':t)+'"'+(t==='num'?' step="any"':'')+' value="'+esc(v)+'"></label>'}).join('');
+  const db2=$('delbtn');db2.hidden=!id;db2.textContent='Excluir';db2.dataset.sure='';
   $('dlg').showModal();
 }
+$('delbtn').onclick=async()=>{const b=$('delbtn');if(!edit||!edit.id)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirmar exclusão?';return}
+  try{await db.collection(edit.c).doc(edit.id).delete();$('dlg').close()}catch(x){msg('Não foi possível excluir.')}};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('tk')&&!ro)openForm('tasks',e.target.dataset.id)});
 $('cancel').onclick=()=>$('dlg').close();
 $('frm').addEventListener('submit',async ev=>{
   ev.preventDefault();if(!edit||!db)return;
   const o={};for(const[k,,t]of SCH[edit.c].f){const el=$('x_'+k);o[k]=t==='chk'?el.checked:t==='num'?(el.value===''?null:+el.value):el.value.trim()}
+  if(edit.c==='tasks')o.done=o.status==='done';
   o.updated=new Date().toISOString();
   try{const col=db.collection(edit.c);await (edit.id?col.doc(edit.id):col.doc()).set(o);$('dlg').close()}catch(e){msg('Não foi possível salvar: '+(e&&e.message||'erro'))}
 });
 document.addEventListener('click',async ev=>{
   const a=ev.target.closest('[data-add]');if(a){openForm(a.dataset.add);return}
+  const tk=ev.target.closest('.tk');if(tk&&!ev.target.closest('select')&&!ro){openForm('tasks',tk.dataset.id);return}
   const e=ev.target.closest('[data-ed]');if(e){const[c,id]=e.dataset.ed.split('|');openForm(c,id);return}
   const d=ev.target.closest('[data-del]');if(d){
     if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Confirmar?';setTimeout(()=>{d.dataset.sure='';d.textContent='Excluir'},4000);return}
@@ -296,8 +352,9 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('change',async ev=>{
   const t=ev.target;
-  if(t.dataset&&t.dataset.tick&&db){try{await db.collection('tasks').doc(t.dataset.tick).update({done:true})}catch(x){msg('Não foi possível marcar a tarefa.')}}
-  if(t.id==='fOwner'||t.id==='fDone')render();
+  if(t.dataset&&t.dataset.mv&&db){moveTask(t.dataset.mv,t.value);return}
+  if(t.dataset&&t.dataset.tick&&db){try{await db.collection('tasks').doc(t.dataset.tick).update({done:true,status:'done'})}catch(x){msg('Não foi possível marcar a tarefa.')}}
+  if(t.id==='fEvent'||t.id==='fSoon')render();
 });
 
 
